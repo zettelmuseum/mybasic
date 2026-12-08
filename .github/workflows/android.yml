@@ -31,6 +31,21 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Test BASIC games with the real MY-BASIC interpreter
+        shell: bash
+        run: |
+          set -euo pipefail
+          cc -std=c11 -D_GNU_SOURCE -DMYBASIC_TEST -O0 \
+            -I"$JAVA_HOME/include" \
+            -I"$JAVA_HOME/include/linux" \
+            app/src/main/cpp/native_bridge.c \
+            app/src/main/cpp/my_basic.c \
+            -pthread -lm -o /tmp/mybasic-smoke-test
+          /tmp/mybasic-smoke-test \
+            app/src/main/assets/examples/snake.bas \
+            app/src/main/assets/examples/tetris.bas \
+            app/src/main/assets/examples/2048.bas
+
       - name: Cache Android SDK, NDK and CMake
         uses: actions/cache@v4
         with:
