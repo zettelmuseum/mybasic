@@ -29,13 +29,34 @@ ENDDEF
 WHILE alive = 1
     piece = ANDROID_RANDOM(3)
     IF piece = 0 THEN
-        PX(0)=0: PY(0)=0: PX(1)=1: PY(1)=0: PX(2)=0: PY(2)=1: PX(3)=1: PY(3)=1
+        PX(0)=0
+        PY(0)=0
+        PX(1)=1
+        PY(1)=0
+        PX(2)=0
+        PY(2)=1
+        PX(3)=1
+        PY(3)=1
     ENDIF
     IF piece = 1 THEN
-        PX(0)=0: PY(0)=0: PX(1)=1: PY(1)=0: PX(2)=2: PY(2)=0: PX(3)=3: PY(3)=0
+        PX(0)=0
+        PY(0)=0
+        PX(1)=1
+        PY(1)=0
+        PX(2)=2
+        PY(2)=0
+        PX(3)=3
+        PY(3)=0
     ENDIF
     IF piece = 2 THEN
-        PX(0)=1: PY(0)=0: PX(1)=0: PY(1)=1: PX(2)=1: PY(2)=1: PX(3)=2: PY(3)=1
+        PX(0)=1
+        PY(0)=0
+        PX(1)=0
+        PY(1)=1
+        PX(2)=1
+        PY(2)=1
+        PX(3)=2
+        PY(3)=1
     ENDIF
 
     px = 3
@@ -44,7 +65,10 @@ WHILE alive = 1
     falling = 1
     WHILE falling = 1 AND alive = 1
         key = WAITKEY(330)
-        IF key = 6 THEN alive = 0: falling = 0 ENDIF
+        IF key = 6 THEN
+            alive = 0
+            falling = 0
+        ENDIF
         tx = px
         ty = py
         IF key = 3 THEN tx = px - 1 ENDIF
