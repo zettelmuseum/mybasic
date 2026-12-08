@@ -58,13 +58,13 @@ WHILE alive = 1
     SY(0) = ny
 
     GFX_CLS(-15724528)
-    GFX_TEXT(8, 24, "SNAKE   SCORE " + STR$(score), -1, 18)
+    GFX_TEXT(8, 24, "SNAKE   SCORE " + ANDROID_STR(score), -1, 18)
     FOR i = 0 TO length - 1
         GFX_RECT(originx + SX(i) * cell + 1, top + SY(i) * cell + 1, cell - 2, cell - 2, -11480500)
     NEXT i
     GFX_RECT(originx + foodx * cell + 3, top + foody * cell + 3, cell - 6, cell - 6, -65536)
 WEND
 
-GFX_TEXT(16, SCREENHEIGHT() / 2, "GAME OVER - SCORE " + STR$(score), -1, 22)
+GFX_TEXT(16, SCREENHEIGHT() / 2, "GAME OVER - SCORE " + ANDROID_STR(score), -1, 22)
 GFX_TEXT(16, SCREENHEIGHT() / 2 + 34, "Press Run to play again", -1, 16)
 ANDROID_BEEP()
