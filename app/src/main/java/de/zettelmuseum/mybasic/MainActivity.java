@@ -122,9 +122,13 @@ public final class MainActivity extends Activity {
         examples.setAdapter(adapter);
         final boolean hasSavedProgram = new File(getFilesDir(), "last.bas").isFile();
         examples.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
-            boolean first = true;
+            boolean initialSelection = true;
             @Override public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
-                if (first) { first = false; if (!hasSavedProgram) loadExample(position); }
+                if (initialSelection) {
+                    initialSelection = false;
+                    if (hasSavedProgram) return;
+                }
+                loadExample(position);
             }
             @Override public void onNothingSelected(android.widget.AdapterView<?> parent) {}
         });
