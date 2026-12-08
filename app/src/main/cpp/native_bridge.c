@@ -31,6 +31,8 @@ static int g_key_tail = 0;
 static float g_touch_x = 0;
 static float g_touch_y = 0;
 static int g_touch_down = 0;
+static float g_touch_start_x = 0;
+static float g_touch_start_y = 0;
 static int g_screen_w = 360;
 static int g_screen_h = 480;
 static float g_density = 1.0f;
@@ -178,6 +180,34 @@ static int fn_gfx_text(struct mb_interpreter_t *s, void **l) {
     return MB_FUNC_OK;
 }
 
+static int fn_virtual_button(struct mb_interpreter_t *s, void **l) {
+    int_t id, x, y, w, h, color = -13487566;
+    char *label = NULL;
+    mb_check(mb_attempt_open_bracket(s, l));
+    mb_check(pop_int(s, l, &id));
+    mb_check(pop_int(s, l, &x));
+    mb_check(pop_int(s, l, &y));
+    mb_check(pop_int(s, l, &w));
+    mb_check(pop_int(s, l, &h));
+    mb_check(mb_pop_string(s, l, &label));
+    if (mb_has_arg(s, l)) mb_check(pop_int(s, l, &color));
+    mb_check(mb_attempt_close_bracket(s, l));
+
+    if (id < 1 || id > 255 || w <= 0 || h <= 0) return MB_FUNC_OK;
+    char clean[512];
+    size_t j = 0;
+    if (label) {
+        for (size_t i = 0; label[i] && j < sizeof(clean) - 1; ++i) {
+            char c = label[i];
+            clean[j++] = (c == '|' || c == '\n' || c == '\r') ? ' ' : c;
+        }
+    }
+    clean[j] = '\0';
+    frame_append("B|%d|%d|%d|%d|%d|%d|%s",
+                 (int)id, (int)x, (int)y, (int)w, (int)h, (int)color, clean);
+    return MB_FUNC_OK;
+}
+
 static int fn_waitkey(struct mb_interpreter_t *s, void **l) {
     int_t timeout = 250;
     int key = 0;
@@ -240,6 +270,17 @@ static int fn_touchy(struct mb_interpreter_t *s, void **l) {
 static int fn_touchdown(struct mb_interpreter_t *s, void **l) {
     mb_check(mb_attempt_open_bracket(s, l)); mb_check(mb_attempt_close_bracket(s, l));
     pthread_mutex_lock(&g_mutex); int v = g_touch_down; pthread_mutex_unlock(&g_mutex);
+    return mb_push_int(s, l, v);
+}
+
+static int fn_touchstartx(struct mb_interpreter_t *s, void **l) {
+    mb_check(mb_attempt_open_bracket(s, l)); mb_check(mb_attempt_close_bracket(s, l));
+    pthread_mutex_lock(&g_mutex); int v = (int)g_touch_start_x; pthread_mutex_unlock(&g_mutex);
+    return mb_push_int(s, l, v);
+}
+static int fn_touchstarty(struct mb_interpreter_t *s, void **l) {
+    mb_check(mb_attempt_open_bracket(s, l)); mb_check(mb_attempt_close_bracket(s, l));
+    pthread_mutex_lock(&g_mutex); int v = (int)g_touch_start_y; pthread_mutex_unlock(&g_mutex);
     return mb_push_int(s, l, v);
 }
 
@@ -402,6 +443,7 @@ static void register_android_api(struct mb_interpreter_t *bas) {
     mb_register_func(bas, "GFX_LINE", fn_gfx_line);
     mb_register_func(bas, "GFX_CIRCLE", fn_gfx_circle);
     mb_register_func(bas, "GFX_TEXT", fn_gfx_text);
+    mb_register_func(bas, "VIRTUAL_BUTTON", fn_virtual_button);
     mb_register_func(bas, "WAITKEY", fn_waitkey);
     mb_register_func(bas, "SCREENWIDTH", fn_screenwidth);
     mb_register_func(bas, "SCREENHEIGHT", fn_screenheight);
@@ -409,6 +451,8 @@ static void register_android_api(struct mb_interpreter_t *bas) {
     mb_register_func(bas, "TOUCHX", fn_touchx);
     mb_register_func(bas, "TOUCHY", fn_touchy);
     mb_register_func(bas, "TOUCHDOWN", fn_touchdown);
+    mb_register_func(bas, "TOUCHSTARTX", fn_touchstartx);
+    mb_register_func(bas, "TOUCHSTARTY", fn_touchstarty);
     mb_register_func(bas, "ANDROID_RANDOM", fn_random);
     mb_register_func(bas, "ANDROID_STR", fn_android_str);
     mb_register_func(bas, "MILLIS", fn_millis);
@@ -519,7 +563,9 @@ JNIEXPORT void JNICALL Java_de_zettelmuseum_mybasic_NativeBridge_sendKey(JNIEnv 
 JNIEXPORT void JNICALL Java_de_zettelmuseum_mybasic_NativeBridge_sendTouch(JNIEnv *env, jclass clazz, jfloat x, jfloat y, jint action) {
     (void)env; (void)clazz;
     pthread_mutex_lock(&g_mutex);
-    g_touch_x = x; g_touch_y = y; g_touch_down = (action == 1 || action == 2);
+    g_touch_x = x; g_touch_y = y;
+    if (action == 1) { g_touch_start_x = x; g_touch_start_y = y; }
+    g_touch_down = (action == 1 || action == 2);
     pthread_mutex_unlock(&g_mutex);
 }
 JNIEXPORT void JNICALL Java_de_zettelmuseum_mybasic_NativeBridge_setScreen(JNIEnv *env, jclass clazz, jint w, jint h, jfloat density) {

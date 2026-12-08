@@ -50,10 +50,11 @@ ENDDEF
 
 ADD_TILE()
 ADD_TILE()
+btnh = SCREENHEIGHT() / 8
 cell = SCREENWIDTH() / 5
-IF cell > SCREENHEIGHT() / 5 THEN cell = SCREENHEIGHT() / 5 ENDIF
+IF cell > (SCREENHEIGHT() - btnh - 70) / 4 THEN cell = (SCREENHEIGHT() - btnh - 70) / 4 ENDIF
 originx = (SCREENWIDTH() - cell * 4) / 2
-top = (SCREENHEIGHT() - cell * 4) / 2
+top = (SCREENHEIGHT() - btnh - cell * 4) / 2 - 12
 
 WHILE gameover = 0
     key = WAITKEY(150)
@@ -98,5 +99,11 @@ WHILE gameover = 0
             ENDIF
         NEXT x
     NEXT y
-    GFX_TEXT(12, SCREENHEIGHT() - 12, "Swipe or tap arrows to move", -1, 15)
+    GFX_TEXT(12, SCREENHEIGHT() - btnh - 12, "Swipe or use the controls", -1, 15)
+    btnw = SCREENWIDTH() / 4 - 8
+    btny = SCREENHEIGHT() - btnh - 4
+    VIRTUAL_BUTTON(1, 4, btny, btnw, btnh, "UP")
+    VIRTUAL_BUTTON(2, btnw + 12, btny, btnw, btnh, "DOWN")
+    VIRTUAL_BUTTON(3, btnw * 2 + 20, btny, btnw, btnh, "LEFT")
+    VIRTUAL_BUTTON(4, btnw * 3 + 28, btny, btnw, btnh, "RIGHT")
 WEND

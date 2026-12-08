@@ -4,6 +4,7 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.RectF;
 import android.view.MotionEvent;
 import android.view.View;
 
@@ -27,8 +28,36 @@ public final class GameView extends View {
     private int number(String value, int fallback) {
         try { return Integer.parseInt(value); } catch (Exception e) { return fallback; }
     }
+
     private float decimal(String value, float fallback) {
         try { return Float.parseFloat(value); } catch (Exception e) { return fallback; }
+    }
+
+    private void drawVirtualButton(Canvas canvas, String[] p) {
+        if (p.length < 8) return;
+        float x = decimal(p[2], 0);
+        float y = decimal(p[3], 0);
+        float w = decimal(p[4], 0);
+        float h = decimal(p[5], 0);
+        int color = number(p[6], Color.rgb(54, 75, 100));
+        String label = p[7];
+        RectF rect = new RectF(x, y, x + w, y + h);
+
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(color);
+        canvas.drawRoundRect(rect, 9, 9, paint);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(1.5f);
+        paint.setColor(Color.argb(150, 255, 255, 255));
+        canvas.drawRoundRect(rect, 9, 9, paint);
+
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(Color.WHITE);
+        paint.setTextAlign(Paint.Align.CENTER);
+        paint.setTextSize(Math.max(11, Math.min(20, h * 0.40f)));
+        canvas.drawText(label, x + w / 2,
+                y + h / 2 - (paint.ascent() + paint.descent()) / 2, paint);
+        paint.setTextAlign(Paint.Align.LEFT);
     }
 
     @Override
@@ -40,7 +69,7 @@ public final class GameView extends View {
 
         String[] lines = commands.split("\n");
         for (String line : lines) {
-            String[] p = line.split("\\|", 7);
+            String[] p = line.split("\\|", 8);
             if (p.length == 0) continue;
             try {
                 switch (p[0]) {
@@ -75,6 +104,9 @@ public final class GameView extends View {
                         canvas.drawText(p.length > 5 ? p[5] : "", decimal(p[1], 0),
                                 decimal(p[2], 0), paint);
                         break;
+                    case "B":
+                        drawVirtualButton(canvas, p);
+                        break;
                     default:
                         break;
                 }
@@ -82,6 +114,24 @@ public final class GameView extends View {
                 // Ignore a malformed drawing command and keep the game frame alive.
             }
         }
+        paint.setStyle(Paint.Style.FILL);
+    }
+
+    private int virtualButtonAt(float x, float y) {
+        String commands = NativeBridge.getFrame();
+        if (commands == null || commands.length() == 0) return 0;
+        for (String line : commands.split("\n")) {
+            String[] p = line.split("\\|", 8);
+            if (p.length < 8 || !"B".equals(p[0])) continue;
+            float left = decimal(p[2], 0);
+            float top = decimal(p[3], 0);
+            float right = left + decimal(p[4], 0);
+            float bottom = top + decimal(p[5], 0);
+            if (x >= left && x <= right && y >= top && y <= bottom) {
+                return number(p[1], 0);
+            }
+        }
+        return 0;
     }
 
     @Override
@@ -101,6 +151,11 @@ public final class GameView extends View {
         }
         if (action == MotionEvent.ACTION_UP) {
             NativeBridge.sendTouch(x, y, 0);
+            int virtualKey = virtualButtonAt(x, y);
+            if (virtualKey > 0) {
+                NativeBridge.sendKey(virtualKey);
+                return true;
+            }
             float dx = x - downX;
             float dy = y - downY;
             if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 28) {

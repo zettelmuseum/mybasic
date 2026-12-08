@@ -2,12 +2,13 @@
 ' Game loop runs in BASIC. Graphics use Android's Canvas.
 
 cols = 18
-rows = 14
+rows = 12
 cell = SCREENWIDTH() / cols
-IF cell > SCREENHEIGHT() / rows THEN cell = SCREENHEIGHT() / rows ENDIF
+btnh = SCREENHEIGHT() / 8
+IF cell > (SCREENHEIGHT() - btnh - 12) / rows THEN cell = (SCREENHEIGHT() - btnh - 12) / rows ENDIF
 IF cell < 8 THEN cell = 8 ENDIF
 originx = (SCREENWIDTH() - cols * cell) / 2
-top = (SCREENHEIGHT() - rows * cell) / 2
+top = (SCREENHEIGHT() - btnh - rows * cell) / 2
 
 DIM SX(500)
 DIM SY(500)
@@ -63,6 +64,12 @@ WHILE alive = 1
         GFX_RECT(originx + SX(i) * cell + 1, top + SY(i) * cell + 1, cell - 2, cell - 2, -11480500)
     NEXT i
     GFX_RECT(originx + foodx * cell + 3, top + foody * cell + 3, cell - 6, cell - 6, -65536)
+    btnw = SCREENWIDTH() / 4 - 8
+    btny = SCREENHEIGHT() - btnh - 4
+    VIRTUAL_BUTTON(1, 4, btny, btnw, btnh, "UP")
+    VIRTUAL_BUTTON(2, btnw + 12, btny, btnw, btnh, "DOWN")
+    VIRTUAL_BUTTON(3, btnw * 2 + 20, btny, btnw, btnh, "LEFT")
+    VIRTUAL_BUTTON(4, btnw * 3 + 28, btny, btnw, btnh, "RIGHT")
 WEND
 
 GFX_TEXT(16, SCREENHEIGHT() / 2, "GAME OVER - SCORE " + ANDROID_STR(score), -1, 22)

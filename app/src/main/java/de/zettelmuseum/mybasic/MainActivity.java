@@ -21,6 +21,7 @@ import android.view.WindowManager;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -44,6 +45,13 @@ public final class MainActivity extends Activity {
     private EditText input;
     private TextView console;
     private GameView gameView;
+    private HorizontalScrollView barScroll;
+    private TextView gameTitle;
+    private ScrollView outputScroll;
+    private LinearLayout inputRow;
+    private FrameLayout gameContainer;
+    private Button fullScreenButton;
+    private boolean fullScreen = false;
     private Button runButton;
     private volatile boolean running = false;
     private Uri currentDocument;
@@ -108,13 +116,13 @@ public final class MainActivity extends Activity {
         root.setBackgroundColor(Color.rgb(13, 18, 27));
         setContentView(root);
 
-        HorizontalScrollView barScroll = new HorizontalScrollView(this);
+        barScroll = new HorizontalScrollView(this);
         barScroll.setHorizontalScrollBarEnabled(false);
         LinearLayout bar = new LinearLayout(this);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(4), dp(2), dp(4), dp(2));
         bar.setBackgroundColor(Color.rgb(22, 30, 43));
-        String[] names = {"Snake", "Tetris", "2048"};
+        String[] names = {"Snake", "Tetris", "2048", "Match-3"};
         Spinner examples = new Spinner(this);
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
                 android.R.layout.simple_spinner_item, names);
@@ -144,7 +152,6 @@ public final class MainActivity extends Activity {
         bar.addView(runButton);
         Button stop = button("Stop", Color.rgb(150, 55, 55));
         stop.setOnClickListener(v -> stopProgram());
-        bar.addView(stop);
         barScroll.addView(bar);
         root.addView(barScroll, new LinearLayout.LayoutParams(-1, dp(48)));
 
@@ -161,29 +168,25 @@ public final class MainActivity extends Activity {
         editor.setHint("Write MY-BASIC code here...");
         root.addView(editor, new LinearLayout.LayoutParams(-1, 0, 0.43f));
 
-        TextView gameTitle = label(" GRAPHICS / TOUCH", 10);
+        gameTitle = label(" GRAPHICS / TOUCH", 10);
         gameTitle.setPadding(dp(8), 0, 0, 0);
         gameTitle.setBackgroundColor(Color.rgb(22, 30, 43));
         root.addView(gameTitle, new LinearLayout.LayoutParams(-1, dp(22)));
+
+        gameContainer = new FrameLayout(this);
         gameView = new GameView(this);
-        root.addView(gameView, new LinearLayout.LayoutParams(-1, 0, 0.32f));
+        gameContainer.addView(gameView, new FrameLayout.LayoutParams(-1, -1));
+        fullScreenButton = button("⛶", Color.rgb(54, 75, 100));
+        fullScreenButton.setTextSize(20);
+        fullScreenButton.setPadding(0, 0, 0, 0);
+        FrameLayout.LayoutParams fullParams = new FrameLayout.LayoutParams(dp(42), dp(40),
+                Gravity.END | Gravity.TOP);
+        fullParams.setMargins(0, dp(4), dp(4), 0);
+        gameContainer.addView(fullScreenButton, fullParams);
+        fullScreenButton.setOnClickListener(v -> toggleFullScreen());
+        root.addView(gameContainer, new LinearLayout.LayoutParams(-1, 0, 0.32f));
 
-        LinearLayout pad = new LinearLayout(this);
-        pad.setGravity(Gravity.CENTER);
-        pad.setBackgroundColor(Color.rgb(22, 30, 43));
-        String[] dirs = {"↑", "↓", "←", "→"};
-        int[] keys = {1, 2, 3, 4};
-        for (int i = 0; i < dirs.length; i++) {
-            final int key = keys[i];
-            Button d = button(dirs[i], Color.rgb(54, 75, 100));
-            d.setOnClickListener(v -> NativeBridge.sendKey(key));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(42), 1);
-            lp.setMargins(dp(2), dp(1), dp(2), dp(1));
-            pad.addView(d, lp);
-        }
-        root.addView(pad, new LinearLayout.LayoutParams(-1, dp(44)));
-
-        ScrollView outputScroll = new ScrollView(this);
+        outputScroll = new ScrollView(this);
         console = new TextView(this);
         console.setTextColor(Color.rgb(192, 220, 199));
         console.setTextSize(11);
@@ -193,7 +196,7 @@ public final class MainActivity extends Activity {
         outputScroll.addView(console);
         root.addView(outputScroll, new LinearLayout.LayoutParams(-1, 0, 0.16f));
 
-        LinearLayout inputRow = new LinearLayout(this);
+        inputRow = new LinearLayout(this);
         inputRow.setGravity(Gravity.CENTER_VERTICAL);
         input = new EditText(this);
         input.setSingleLine(true);
@@ -211,8 +214,38 @@ public final class MainActivity extends Activity {
         root.addView(inputRow, new LinearLayout.LayoutParams(-1, dp(44)));
     }
 
+    private void toggleFullScreen() {
+        fullScreen = !fullScreen;
+        int visibility = fullScreen ? View.GONE : View.VISIBLE;
+        barScroll.setVisibility(visibility);
+        editor.setVisibility(visibility);
+        gameTitle.setVisibility(visibility);
+        outputScroll.setVisibility(visibility);
+        inputRow.setVisibility(visibility);
+
+        LinearLayout.LayoutParams params =
+                (LinearLayout.LayoutParams) gameContainer.getLayoutParams();
+        params.height = 0;
+        params.weight = fullScreen ? 1.0f : 0.32f;
+        gameContainer.setLayoutParams(params);
+        fullScreenButton.setText(fullScreen ? "×" : "⛶");
+
+        if (fullScreen) {
+            getWindow().getDecorView().setSystemUiVisibility(
+                    View.SYSTEM_UI_FLAG_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                    | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+        } else {
+            getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+        }
+        gameView.requestLayout();
+        gameView.invalidate();
+    }
+
     private void loadExample(int which) {
-        String name = which == 0 ? "snake.bas" : which == 1 ? "tetris.bas" : "2048.bas";
+        String[] samples = {"snake.bas", "tetris.bas", "2048.bas", "match3.bas"};
+        if (which < 0 || which >= samples.length) return;
+        String name = samples[which];
         try (InputStream in = getAssets().open("examples/" + name)) {
             editor.setText(readAll(in));
             editor.setSelection(0);
@@ -331,8 +364,11 @@ public final class MainActivity extends Activity {
             case KeyEvent.KEYCODE_DPAD_LEFT: NativeBridge.sendKey(3); return true;
             case KeyEvent.KEYCODE_DPAD_RIGHT: NativeBridge.sendKey(4); return true;
             case KeyEvent.KEYCODE_ENTER: NativeBridge.sendKey(5); return super.onKeyDown(keyCode, event);
-            case KeyEvent.KEYCODE_ESCAPE:
-            case KeyEvent.KEYCODE_BACK: NativeBridge.sendKey(6); break;
+            case KeyEvent.KEYCODE_ESCAPE: NativeBridge.sendKey(6); return true;
+            case KeyEvent.KEYCODE_BACK:
+                if (fullScreen) { toggleFullScreen(); return true; }
+                NativeBridge.sendKey(6);
+                return true;
             case KeyEvent.KEYCODE_SPACE: NativeBridge.sendKey(7); return true;
             case KeyEvent.KEYCODE_Z: NativeBridge.sendKey(8); return true;
             case KeyEvent.KEYCODE_X: NativeBridge.sendKey(9); return true;

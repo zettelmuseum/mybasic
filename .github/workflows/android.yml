@@ -44,7 +44,8 @@ jobs:
           /tmp/mybasic-smoke-test \
             app/src/main/assets/examples/snake.bas \
             app/src/main/assets/examples/tetris.bas \
-            app/src/main/assets/examples/2048.bas
+            app/src/main/assets/examples/2048.bas \
+            app/src/main/assets/examples/match3.bas
 
       - name: Cache Android SDK, NDK and CMake
         uses: actions/cache@v4
