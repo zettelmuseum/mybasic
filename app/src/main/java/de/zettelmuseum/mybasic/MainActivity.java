@@ -120,10 +120,11 @@ public final class MainActivity extends Activity {
                 android.R.layout.simple_spinner_item, names);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         examples.setAdapter(adapter);
+        final boolean hasSavedProgram = new File(getFilesDir(), "last.bas").isFile();
         examples.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
             boolean first = true;
             @Override public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
-                if (first) { first = false; loadExample(position); }
+                if (first) { first = false; if (!hasSavedProgram) loadExample(position); }
             }
             @Override public void onNothingSelected(android.widget.AdapterView<?> parent) {}
         });
