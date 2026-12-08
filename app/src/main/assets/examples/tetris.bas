@@ -117,13 +117,13 @@ WHILE alive = 1
         NEXT yy
         FOR k = 0 TO 3
             GFX_RECT(originx + (piece_x + PX(k)) * cell + 1, top + (piece_y + PY(k)) * cell + 1, cell - 2, cell - 2, -256)
+        NEXT k
         btnw = SCREENWIDTH() / 4 - 8
         btny = SCREENHEIGHT() - btnh - 4
         VIRTUAL_BUTTON(3, 4, btny, btnw, btnh, "LEFT")
         VIRTUAL_BUTTON(4, btnw + 12, btny, btnw, btnh, "RIGHT")
         VIRTUAL_BUTTON(2, btnw * 2 + 20, btny, btnw, btnh, "DOWN")
         VIRTUAL_BUTTON(8, btnw * 3 + 28, btny, btnw, btnh, "ROTATE")
-        NEXT k
     WEND
 
     FOR k = 0 TO 3
