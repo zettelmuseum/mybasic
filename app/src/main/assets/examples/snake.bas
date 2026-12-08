@@ -6,7 +6,7 @@ rows = 14
 cell = SCREENWIDTH() / cols
 IF cell > SCREENHEIGHT() / rows THEN cell = SCREENHEIGHT() / rows ENDIF
 IF cell < 8 THEN cell = 8 ENDIF
-left = (SCREENWIDTH() - cols * cell) / 2
+originx = (SCREENWIDTH() - cols * cell) / 2
 top = (SCREENHEIGHT() - rows * cell) / 2
 
 DIM SX(500)
@@ -60,9 +60,9 @@ WHILE alive = 1
     GFX_CLS(-15724528)
     GFX_TEXT(8, 24, "SNAKE   SCORE " + STR$(score), -1, 18)
     FOR i = 0 TO length - 1
-        GFX_RECT(left + SX(i) * cell + 1, top + SY(i) * cell + 1, cell - 2, cell - 2, -11480500)
+        GFX_RECT(originx + SX(i) * cell + 1, top + SY(i) * cell + 1, cell - 2, cell - 2, -11480500)
     NEXT i
-    GFX_RECT(left + foodx * cell + 3, top + foody * cell + 3, cell - 6, cell - 6, -65536)
+    GFX_RECT(originx + foodx * cell + 3, top + foody * cell + 3, cell - 6, cell - 6, -65536)
 WEND
 
 GFX_TEXT(16, SCREENHEIGHT() / 2, "GAME OVER - SCORE " + STR$(score), -1, 22)
