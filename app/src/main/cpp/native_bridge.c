@@ -243,6 +243,25 @@ static int fn_touchdown(struct mb_interpreter_t *s, void **l) {
     return mb_push_int(s, l, v);
 }
 
+static int fn_android_str(struct mb_interpreter_t *s, void **l) {
+    mb_value_t value;
+    char buffer[96];
+
+    mb_check(mb_attempt_open_bracket(s, l));
+    mb_check(mb_pop_value(s, l, &value));
+    mb_check(mb_attempt_close_bracket(s, l));
+
+    buffer[0] = '\0';
+    if (value.type == MB_DT_INT) {
+        snprintf(buffer, sizeof(buffer), "%d", (int)value.value.integer);
+    } else if (value.type == MB_DT_REAL) {
+        snprintf(buffer, sizeof(buffer), "%.9g", (double)value.value.float_point);
+    } else if (value.type == MB_DT_STRING && value.value.string) {
+        snprintf(buffer, sizeof(buffer), "%s", value.value.string);
+    }
+    return mb_push_string(s, l, mb_memdup(buffer, (unsigned)strlen(buffer) + 1));
+}
+
 static int fn_random(struct mb_interpreter_t *s, void **l) {
     int_t max = 100;
     mb_check(mb_attempt_open_bracket(s, l));
@@ -391,6 +410,7 @@ static void register_android_api(struct mb_interpreter_t *bas) {
     mb_register_func(bas, "TOUCHY", fn_touchy);
     mb_register_func(bas, "TOUCHDOWN", fn_touchdown);
     mb_register_func(bas, "ANDROID_RANDOM", fn_random);
+    mb_register_func(bas, "ANDROID_STR", fn_android_str);
     mb_register_func(bas, "MILLIS", fn_millis);
     mb_register_func(bas, "SLEEP", fn_sleep);
     mb_register_func(bas, "ANDROID_VIBRATE", fn_vibrate);
