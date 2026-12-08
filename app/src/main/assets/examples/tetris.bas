@@ -44,6 +44,7 @@ WHILE alive = 1
     falling = 1
     WHILE falling = 1 AND alive = 1
         key = WAITKEY(330)
+        IF key = 6 THEN alive = 0: falling = 0 ENDIF
         tx = px
         ty = py
         IF key = 3 THEN tx = px - 1 ENDIF
