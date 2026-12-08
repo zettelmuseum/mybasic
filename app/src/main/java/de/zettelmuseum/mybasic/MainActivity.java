@@ -152,6 +152,7 @@ public final class MainActivity extends Activity {
         bar.addView(runButton);
         Button stop = button("Stop", Color.rgb(150, 55, 55));
         stop.setOnClickListener(v -> stopProgram());
+        bar.addView(stop);
         barScroll.addView(bar);
         root.addView(barScroll, new LinearLayout.LayoutParams(-1, dp(48)));
 
@@ -178,6 +179,7 @@ public final class MainActivity extends Activity {
         gameContainer.addView(gameView, new FrameLayout.LayoutParams(-1, -1));
         fullScreenButton = button("⛶", Color.rgb(54, 75, 100));
         fullScreenButton.setTextSize(20);
+        fullScreenButton.setContentDescription("Toggle full-screen game display");
         fullScreenButton.setPadding(0, 0, 0, 0);
         FrameLayout.LayoutParams fullParams = new FrameLayout.LayoutParams(dp(42), dp(40),
                 Gravity.END | Gravity.TOP);
