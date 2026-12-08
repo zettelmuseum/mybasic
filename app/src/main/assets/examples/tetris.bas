@@ -4,7 +4,7 @@ rows = 16
 cell = SCREENHEIGHT() / 18
 IF cell > SCREENWIDTH() / 12 THEN cell = SCREENWIDTH() / 12 ENDIF
 IF cell < 8 THEN cell = 8 ENDIF
-left = (SCREENWIDTH() - cols * cell) / 2
+originx = (SCREENWIDTH() - cols * cell) / 2
 top = (SCREENHEIGHT() - rows * cell) / 2
 
 DIM BOARD(159)
@@ -105,17 +105,17 @@ WHILE alive = 1
 
         GFX_CLS(-15724528)
         GFX_TEXT(8, 22, "TETRIS   SCORE " + STR$(score), -1, 17)
-        GFX_RECT(left - 2, top - 2, cols * cell + 4, rows * cell + 4, -8947849)
-        GFX_RECT(left, top, cols * cell, rows * cell, -15198184)
+        GFX_RECT(originx - 2, top - 2, cols * cell + 4, rows * cell + 4, -8947849)
+        GFX_RECT(originx, top, cols * cell, rows * cell, -15198184)
         FOR yy = 0 TO rows - 1
             FOR xx = 0 TO cols - 1
                 IF BOARD(yy * 10 + xx) <> 0 THEN
-                    GFX_RECT(left + xx * cell + 1, top + yy * cell + 1, cell - 2, cell - 2, -10053249)
+                    GFX_RECT(originx + xx * cell + 1, top + yy * cell + 1, cell - 2, cell - 2, -10053249)
                 ENDIF
             NEXT xx
         NEXT yy
         FOR k = 0 TO 3
-            GFX_RECT(left + (px + PX(k)) * cell + 1, top + (py + PY(k)) * cell + 1, cell - 2, cell - 2, -256)
+            GFX_RECT(originx + (px + PX(k)) * cell + 1, top + (py + PY(k)) * cell + 1, cell - 2, cell - 2, -256)
         NEXT k
     WEND
 
