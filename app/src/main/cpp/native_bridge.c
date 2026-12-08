@@ -201,6 +201,8 @@ static int fn_waitkey(struct mb_interpreter_t *s, void **l) {
     if (g_key_head != g_key_tail) {
         key = g_keys[g_key_head];
         g_key_head = (g_key_head + 1) % KEY_CAP;
+    } else if (!g_running) {
+        key = 6;
     }
     pthread_mutex_unlock(&g_mutex);
     mb_check(mb_push_int(s, l, key));
@@ -248,6 +250,15 @@ static int fn_random(struct mb_interpreter_t *s, void **l) {
     mb_check(mb_attempt_close_bracket(s, l));
     if (max <= 1) return mb_push_int(s, l, 0);
     return mb_push_int(s, l, rand() % max);
+}
+
+static int basic_step(struct mb_interpreter_t *s, void **l, const char *file, int pos,
+                      unsigned short row, unsigned short col) {
+    (void)s; (void)l; (void)file; (void)pos; (void)row; (void)col;
+    pthread_mutex_lock(&g_mutex);
+    int active = g_running;
+    pthread_mutex_unlock(&g_mutex);
+    return active ? MB_FUNC_OK : MB_EXTENDED_ABORT;
 }
 
 static long long monotonic_ms(void) {
@@ -392,6 +403,7 @@ Java_de_zettelmuseum_mybasic_NativeBridge_run(JNIEnv *env, jclass clazz, jstring
     if (rc == MB_FUNC_OK && bas) {
         mb_set_printer(bas, basic_print);
         mb_set_inputer(bas, basic_input);
+        mb_debug_set_stepped_handler(bas, basic_step, NULL);
         mb_register_func(bas, "GFX_CLS", fn_gfx_cls);
         mb_register_func(bas, "GFX_RECT", fn_gfx_rect);
         mb_register_func(bas, "GFX_LINE", fn_gfx_line);
@@ -419,7 +431,9 @@ Java_de_zettelmuseum_mybasic_NativeBridge_run(JNIEnv *env, jclass clazz, jstring
         if (rc == MB_FUNC_OK) rc = mb_run(bas, true);
     }
 
-    if (rc != MB_FUNC_OK && rc != MB_FUNC_END) {
+    if (rc == MB_EXTENDED_ABORT && !g_running) {
+        output_append("\\n[Stopped]\\n");
+    } else if (rc != MB_FUNC_OK && rc != MB_FUNC_END) {
         const char *file = NULL; int pos = 0; unsigned short row = 0, col = 0;
         mb_error_e err = bas ? mb_get_last_error(bas, &file, &pos, &row, &col) : (mb_error_e)0;
         char message[1024];
