@@ -40,7 +40,7 @@ public final class GameView extends View {
 
         String[] lines = commands.split("\n");
         for (String line : lines) {
-            String[] p = line.split("\\|", 6);
+            String[] p = line.split("\\|", 7);
             if (p.length == 0) continue;
             try {
                 switch (p[0]) {
@@ -56,7 +56,7 @@ public final class GameView extends View {
                         break;
                     case "L":
                         paint.setStyle(Paint.Style.STROKE);
-                        paint.setStrokeWidth(Math.max(1, decimal(p[6 - 1], 2)));
+                        paint.setStrokeWidth(Math.max(1, decimal(p.length > 6 ? p[6] : "2", 2)));
                         paint.setColor(number(p[5], Color.WHITE));
                         canvas.drawLine(decimal(p[1], 0), decimal(p[2], 0),
                                 decimal(p[3], 0), decimal(p[4], 0), paint);
