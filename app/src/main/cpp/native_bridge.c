@@ -374,6 +374,36 @@ static int fn_deletefile(struct mb_interpreter_t *s, void **l) {
     return mb_push_int(s, l, safe_file_path(name, path, sizeof(path)) && unlink(path) == 0);
 }
 
+static void register_android_api(struct mb_interpreter_t *bas) {
+    mb_set_printer(bas, basic_print);
+    mb_set_inputer(bas, basic_input);
+    mb_debug_set_stepped_handler(bas, basic_step, NULL);
+    mb_register_func(bas, "GFX_CLS", fn_gfx_cls);
+    mb_register_func(bas, "GFX_RECT", fn_gfx_rect);
+    mb_register_func(bas, "GFX_LINE", fn_gfx_line);
+    mb_register_func(bas, "GFX_CIRCLE", fn_gfx_circle);
+    mb_register_func(bas, "GFX_TEXT", fn_gfx_text);
+    mb_register_func(bas, "WAITKEY", fn_waitkey);
+    mb_register_func(bas, "SCREENWIDTH", fn_screenwidth);
+    mb_register_func(bas, "SCREENHEIGHT", fn_screenheight);
+    mb_register_func(bas, "DENSITY", fn_density);
+    mb_register_func(bas, "TOUCHX", fn_touchx);
+    mb_register_func(bas, "TOUCHY", fn_touchy);
+    mb_register_func(bas, "TOUCHDOWN", fn_touchdown);
+    mb_register_func(bas, "ANDROID_RANDOM", fn_random);
+    mb_register_func(bas, "MILLIS", fn_millis);
+    mb_register_func(bas, "SLEEP", fn_sleep);
+    mb_register_func(bas, "ANDROID_VIBRATE", fn_vibrate);
+    mb_register_func(bas, "ANDROID_BEEP", fn_beep);
+    mb_register_func(bas, "ANDROID_TOAST", fn_toast);
+    mb_register_func(bas, "ANDROID", fn_android);
+    mb_register_func(bas, "WRITEFILE", fn_writefile);
+    mb_register_func(bas, "READFILE", fn_readfile);
+    mb_register_func(bas, "FILEEXISTS", fn_fileexists);
+    mb_register_func(bas, "DELETEFILE", fn_deletefile);
+}
+
+#ifndef MYBASIC_TEST
 JNIEXPORT void JNICALL
 Java_de_zettelmuseum_mybasic_NativeBridge_run(JNIEnv *env, jclass clazz, jstring source, jstring storage) {
     const char *code = source ? (*env)->GetStringUTFChars(env, source, NULL) : "";
@@ -401,32 +431,7 @@ Java_de_zettelmuseum_mybasic_NativeBridge_run(JNIEnv *env, jclass clazz, jstring
     rc = mb_init();
     if (rc == MB_FUNC_OK) rc = mb_open(&bas);
     if (rc == MB_FUNC_OK && bas) {
-        mb_set_printer(bas, basic_print);
-        mb_set_inputer(bas, basic_input);
-        mb_debug_set_stepped_handler(bas, basic_step, NULL);
-        mb_register_func(bas, "GFX_CLS", fn_gfx_cls);
-        mb_register_func(bas, "GFX_RECT", fn_gfx_rect);
-        mb_register_func(bas, "GFX_LINE", fn_gfx_line);
-        mb_register_func(bas, "GFX_CIRCLE", fn_gfx_circle);
-        mb_register_func(bas, "GFX_TEXT", fn_gfx_text);
-        mb_register_func(bas, "WAITKEY", fn_waitkey);
-        mb_register_func(bas, "SCREENWIDTH", fn_screenwidth);
-        mb_register_func(bas, "SCREENHEIGHT", fn_screenheight);
-        mb_register_func(bas, "DENSITY", fn_density);
-        mb_register_func(bas, "TOUCHX", fn_touchx);
-        mb_register_func(bas, "TOUCHY", fn_touchy);
-        mb_register_func(bas, "TOUCHDOWN", fn_touchdown);
-        mb_register_func(bas, "ANDROID_RANDOM", fn_random);
-        mb_register_func(bas, "MILLIS", fn_millis);
-        mb_register_func(bas, "SLEEP", fn_sleep);
-        mb_register_func(bas, "ANDROID_VIBRATE", fn_vibrate);
-        mb_register_func(bas, "ANDROID_BEEP", fn_beep);
-        mb_register_func(bas, "ANDROID_TOAST", fn_toast);
-        mb_register_func(bas, "ANDROID", fn_android);
-        mb_register_func(bas, "WRITEFILE", fn_writefile);
-        mb_register_func(bas, "READFILE", fn_readfile);
-        mb_register_func(bas, "FILEEXISTS", fn_fileexists);
-        mb_register_func(bas, "DELETEFILE", fn_deletefile);
+        register_android_api(bas);
         rc = mb_load_string(bas, code ? code : "", true);
         if (rc == MB_FUNC_OK) rc = mb_run(bas, true);
     }
@@ -518,3 +523,64 @@ JNIEXPORT void JNICALL Java_de_zettelmuseum_mybasic_NativeBridge_clearOutput(JNI
     (void)env; (void)clazz;
     pthread_mutex_lock(&g_mutex); g_output[0] = '\0'; pthread_mutex_unlock(&g_mutex);
 }
+
+#else
+int main(int argc, char **argv) {
+    int failures = 0;
+    if (argc < 2) {
+        fprintf(stderr, "usage: mybasic_smoke <program.bas>...\n");
+        return 2;
+    }
+
+    for (int file_index = 1; file_index < argc; ++file_index) {
+        const char *path = argv[file_index];
+        struct mb_interpreter_t *bas = NULL;
+        int rc;
+
+        memset(g_output, 0, sizeof(g_output));
+        memset(g_frame, 0, sizeof(g_frame));
+        memset(g_input, 0, sizeof(g_input));
+        g_input_ready = 0;
+        g_running = 1;
+        g_screen_w = 360;
+        g_screen_h = 600;
+        g_density = 1.0f;
+        g_key_head = 0;
+        g_key_tail = 0;
+
+        /* Play several frames, then send Escape so the sample must exit cleanly. */
+        const int test_keys[] = {4, 1, 2, 3, 4, 6};
+        for (size_t i = 0; i < sizeof(test_keys) / sizeof(test_keys[0]); ++i) {
+            g_keys[g_key_tail] = test_keys[i];
+            g_key_tail = (g_key_tail + 1) % KEY_CAP;
+        }
+
+        srand(1);
+        rc = mb_init();
+        if (rc == MB_FUNC_OK) rc = mb_open(&bas);
+        if (rc == MB_FUNC_OK && bas) {
+            register_android_api(bas);
+            rc = mb_load_file(bas, path);
+            if (rc == MB_FUNC_OK) rc = mb_run(bas, true);
+        }
+
+        if (rc == MB_FUNC_OK || rc == MB_FUNC_END) {
+            printf("PASS %s\\n", path);
+        } else {
+            const char *file = NULL;
+            int pos = 0;
+            unsigned short row = 0, col = 0;
+            mb_error_e err = bas ? mb_get_last_error(bas, &file, &pos, &row, &col) : (mb_error_e)0;
+            fprintf(stderr, "FAIL %s: rc=%d error=%d at %u:%u: %s\\n",
+                    path, rc, (int)err, (unsigned)row, (unsigned)col, mb_get_error_desc(err));
+            failures++;
+        }
+
+        if (bas) mb_close(&bas);
+        mb_dispose();
+        g_running = 0;
+    }
+
+    return failures ? 1 : 0;
+}
+#endif
