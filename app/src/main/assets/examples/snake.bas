@@ -24,6 +24,7 @@ alive = 1
 
 WHILE alive = 1
     key = WAITKEY(135)
+    IF key = 6 THEN alive = 0 ENDIF
     IF key = 1 AND direction <> 2 THEN direction = 1 ENDIF
     IF key = 2 AND direction <> 1 THEN direction = 2 ENDIF
     IF key = 3 AND direction <> 4 THEN direction = 3 ENDIF
