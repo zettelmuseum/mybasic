@@ -42,7 +42,7 @@ jobs:
             /usr/local/lib/android/sdk/build-tools/35.0.0
             /usr/local/lib/android/sdk/ndk/28.0.13004108
             /usr/local/lib/android/sdk/cmake/3.22.1
-            /root/.android/cache
+            ~/.android
           key: ${{ runner.os }}-mybasic-android-sdk-api35-ndk${{ env.NDK_VERSION }}-cmake${{ env.CMAKE_VERSION }}
 
       - name: Install Android components
