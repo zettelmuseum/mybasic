@@ -59,9 +59,9 @@ WHILE alive = 1
         PY(3)=1
     ENDIF
 
-    px = 3
-    py = 0
-    IF COLLIDES(px, py) = 1 THEN alive = 0 ENDIF
+    piece_x = 3
+    piece_y = 0
+    IF COLLIDES(piece_x, piece_y) = 1 THEN alive = 0 ENDIF
     falling = 1
     WHILE falling = 1 AND alive = 1
         key = WAITKEY(330)
@@ -69,18 +69,18 @@ WHILE alive = 1
             alive = 0
             falling = 0
         ENDIF
-        tx = px
-        ty = py
-        IF key = 3 THEN tx = px - 1 ENDIF
-        IF key = 4 THEN tx = px + 1 ENDIF
-        IF key = 2 THEN ty = py + 1 ENDIF
+        tx = piece_x
+        ty = piece_y
+        IF key = 3 THEN tx = piece_x - 1 ENDIF
+        IF key = 4 THEN tx = piece_x + 1 ENDIF
+        IF key = 2 THEN ty = piece_y + 1 ENDIF
         IF key = 8 THEN
             FOR k = 0 TO 3
                 oldx = PX(k)
                 PX(k) = 2 - PY(k)
                 PY(k) = oldx
             NEXT k
-            IF COLLIDES(px, py) = 1 THEN
+            IF COLLIDES(piece_x, piece_y) = 1 THEN
                 FOR k = 0 TO 3
                     oldx = PX(k)
                     PX(k) = PY(k)
@@ -89,15 +89,15 @@ WHILE alive = 1
             ENDIF
         ENDIF
         IF COLLIDES(tx, ty) = 0 THEN
-            px = tx
-            py = ty
+            piece_x = tx
+            piece_y = ty
         ELSE
-            IF ty > py OR key = 2 THEN falling = 0 ENDIF
+            IF ty > piece_y OR key = 2 THEN falling = 0 ENDIF
         ENDIF
 
         IF falling = 1 THEN
-            IF COLLIDES(px, py + 1) = 0 THEN
-                py = py + 1
+            IF COLLIDES(piece_x, piece_y + 1) = 0 THEN
+                piece_y = piece_y + 1
             ELSE
                 falling = 0
             ENDIF
@@ -115,13 +115,13 @@ WHILE alive = 1
             NEXT xx
         NEXT yy
         FOR k = 0 TO 3
-            GFX_RECT(originx + (px + PX(k)) * cell + 1, top + (py + PY(k)) * cell + 1, cell - 2, cell - 2, -256)
+            GFX_RECT(originx + (piece_x + PX(k)) * cell + 1, top + (piece_y + PY(k)) * cell + 1, cell - 2, cell - 2, -256)
         NEXT k
     WEND
 
     FOR k = 0 TO 3
-        ax = px + PX(k)
-        ay = py + PY(k)
+        ax = piece_x + PX(k)
+        ay = piece_y + PY(k)
         IF ay >= 0 AND ay < rows AND ax >= 0 AND ax < cols THEN BOARD(ay * 10 + ax) = 1 ENDIF
     NEXT k
 
