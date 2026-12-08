@@ -52,7 +52,7 @@ ADD_TILE()
 ADD_TILE()
 cell = SCREENWIDTH() / 5
 IF cell > SCREENHEIGHT() / 5 THEN cell = SCREENHEIGHT() / 5 ENDIF
-left = (SCREENWIDTH() - cell * 4) / 2
+originx = (SCREENWIDTH() - cell * 4) / 2
 top = (SCREENHEIGHT() - cell * 4) / 2
 
 WHILE gameover = 0
@@ -92,9 +92,9 @@ WHILE gameover = 0
             IF value = 16 THEN tilecolor = -65536 ENDIF
             IF value = 32 THEN tilecolor = -3407872 ENDIF
             IF value >= 64 THEN tilecolor = -10053249 ENDIF
-            GFX_RECT(left + x * cell + 2, top + y * cell + 2, cell - 4, cell - 4, tilecolor)
+            GFX_RECT(originx + x * cell + 2, top + y * cell + 2, cell - 4, cell - 4, tilecolor)
             IF value > 0 THEN
-                GFX_TEXT(left + x * cell + 8, top + y * cell + cell / 2, STR$(value), -1, 22)
+                GFX_TEXT(originx + x * cell + 8, top + y * cell + cell / 2, STR$(value), -1, 22)
             ENDIF
         NEXT x
     NEXT y
