@@ -38,6 +38,7 @@ android {
             }
         }
         release {
+            signingConfig signingConfigs.debug
             minifyEnabled false
             ndk {
                 debugSymbolLevel 'none'
