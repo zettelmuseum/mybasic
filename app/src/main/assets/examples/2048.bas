@@ -58,6 +58,7 @@ top = (SCREENHEIGHT() - cell * 4) / 2
 WHILE gameover = 0
     key = WAITKEY(150)
     direction = key
+    IF key = 6 THEN gameover = 1 ENDIF
     IF direction = 1 OR direction = 2 OR direction = 3 OR direction = 4 THEN
         FOR line = 0 TO 3
             FOR i = 0 TO 3
