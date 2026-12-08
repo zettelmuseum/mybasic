@@ -1,7 +1,7 @@
 ' 2048 - Use arrow buttons, swipe, or keyboard arrows.
-DIM BOARD(15)
-DIM CELLS(3)
-DIM TEMP(3)
+DIM BOARD(16)
+DIM CELLS(4)
+DIM TEMP(4)
 score = 0
 gameover = 0
 
@@ -81,7 +81,7 @@ WHILE gameover = 0
     ENDIF
 
     GFX_CLS(-15724528)
-    GFX_TEXT(12, 26, "2048   SCORE " + STR$(score), -1, 20)
+    GFX_TEXT(12, 26, "2048   SCORE " + ANDROID_STR(score), -1, 20)
     FOR y = 0 TO 3
         FOR x = 0 TO 3
             value = BOARD(y * 4 + x)
@@ -94,7 +94,7 @@ WHILE gameover = 0
             IF value >= 64 THEN tilecolor = -10053249 ENDIF
             GFX_RECT(originx + x * cell + 2, top + y * cell + 2, cell - 4, cell - 4, tilecolor)
             IF value > 0 THEN
-                GFX_TEXT(originx + x * cell + 8, top + y * cell + cell / 2, STR$(value), -1, 22)
+                GFX_TEXT(originx + x * cell + 8, top + y * cell + cell / 2, ANDROID_STR(value), -1, 22)
             ENDIF
         NEXT x
     NEXT y
