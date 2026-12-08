@@ -7,9 +7,9 @@ IF cell < 8 THEN cell = 8 ENDIF
 originx = (SCREENWIDTH() - cols * cell) / 2
 top = (SCREENHEIGHT() - rows * cell) / 2
 
-DIM BOARD(159)
-DIM PX(3)
-DIM PY(3)
+DIM BOARD(160)
+DIM PX(4)
+DIM PY(4)
 score = 0
 alive = 1
 
@@ -104,7 +104,7 @@ WHILE alive = 1
         ENDIF
 
         GFX_CLS(-15724528)
-        GFX_TEXT(8, 22, "TETRIS   SCORE " + STR$(score), -1, 17)
+        GFX_TEXT(8, 22, "TETRIS   SCORE " + ANDROID_STR(score), -1, 17)
         GFX_RECT(originx - 2, top - 2, cols * cell + 4, rows * cell + 4, -8947849)
         GFX_RECT(originx, top, cols * cell, rows * cell, -15198184)
         FOR yy = 0 TO rows - 1
@@ -150,4 +150,4 @@ WEND
 
 GFX_CLS(-15724528)
 GFX_TEXT(20, SCREENHEIGHT() / 2, "GAME OVER", -1, 24)
-GFX_TEXT(20, SCREENHEIGHT() / 2 + 34, "Score " + STR$(score), -1, 18)
+GFX_TEXT(20, SCREENHEIGHT() / 2 + 34, "Score " + ANDROID_STR(score), -1, 18)
